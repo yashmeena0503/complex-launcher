@@ -23,7 +23,12 @@ func executeApp(item sources.Item) error {
 	cmd.Stdout = nil
 	cmd.Stderr = nil
 
-	return cmd.Start()
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	// reap the child on exit, otherwise it stays a zombie under cl -loop
+	go func() { _ = cmd.Wait() }()
+	return nil
 }
 
 func executePrefix(item sources.Item) error {
@@ -43,10 +48,12 @@ func executeUrl(mappedValue string, input string) error {
 		input,
 	)
 
-	return exec.Command(
-		"xdg-open",
-		target,
-	).Start()
+	cmd := exec.Command("xdg-open", target)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { _ = cmd.Wait() }()
+	return nil
 }
 
 func executeCopy(mappedValue string, input string) error {

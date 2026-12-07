@@ -194,11 +194,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m.handleFlagLoop()
 				}
 
-				// app item
-				err := executeApp(selected)
-				if err != nil {
-					m.Result = err.Error()
-					return m.handleFlagLoop()
+				// app item (dmenu mode only returns the selection, doesn't run it)
+				if !m.dmenuMode {
+					err := executeApp(selected)
+					if err != nil {
+						m.Result = err.Error()
+						return m.handleFlagLoop()
+					}
 				}
 
 				// dmenu item
